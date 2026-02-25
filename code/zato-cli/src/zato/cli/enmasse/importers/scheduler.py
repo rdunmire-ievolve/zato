@@ -153,8 +153,8 @@ class SchedulerImporter:
         service_name = job_def['service']
         service = session.query(Service).filter(Service.name==service_name).filter(Service.cluster_id==cluster.id).one() # type: ignore
 
-        # Parse the start_date from string to datetime object
-        original_start_date = parse_datetime(job_def['start_date'])
+        # The start_date is a datetime object
+        original_start_date = job_def['start_date']
 
         # Compute the next start date based on current time
         start_date = compute_next_start_date(original_start_date, job_def)
