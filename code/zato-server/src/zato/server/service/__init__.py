@@ -19,7 +19,7 @@ from traceback import format_exc
 from bunch import bunchify
 
 # lxml
-from lxml.etree import _Element as EtreeElement  # type: ignore
+from lxml.etree import _Element as EtreeElement # type: ignore
 from lxml.objectify import ObjectifiedElement
 
 # gevent
@@ -31,42 +31,23 @@ from zato.common.py23_ import maxint
 
 # Zato
 from zato.bunch import Bunch
-from zato.common.api import (
-    BROKER,
-    CHANNEL,
-    DATA_FORMAT,
-    NotGiven,
-    PARAMS_PRIORITY,
-    RESTAdapterResponse,
-    zato_no_op_marker,
-)
+from zato.common.api import BROKER, CHANNEL, DATA_FORMAT, NotGiven, PARAMS_PRIORITY, \
+     RESTAdapterResponse, zato_no_op_marker
 from zato.common.exception import Inactive, Reportable, ZatoException
 from zato.common.facade import SecurityFacade
 from zato.common.json_internal import dumps
 from zato.common.monitoring.logger_ import DatadogLogger
 from zato.common.monitoring.metrics import ServiceMetrics
 from zato.common.typing_ import cast_, type_
-from zato.common.util.api import (
-    make_repr,
-    new_cid,
-    payload_from_request,
-    service_name_from_impl,
-    spawn_greenlet,
-    uncamelify,
-)
+from zato.common.util.api import make_repr, new_cid, payload_from_request, service_name_from_impl, spawn_greenlet, uncamelify
 from zato.common.util.python_ import get_module_name_by_path
 from zato.common.util.time_ import utcnow
 from zato.server.commands import CommandsFacade
 from zato.server.connection.cache import CacheAPI
 from zato.server.connection.email import EMailAPI
 from zato.server.connection.facade import KeysightContainer, RESTFacade, SchedulerFacade
-from zato.server.connection.http_soap.outgoing import (
-    current_datadog_cid,
-    current_datadog_context,
-    current_datadog_env_name,
-    current_datadog_process_name,
-    current_datadog_service_name,
-)
+from zato.server.connection.http_soap.outgoing import current_datadog_cid, current_datadog_context, \
+    current_datadog_env_name, current_datadog_process_name, current_datadog_service_name
 from zato.server.connection.search import SearchAPI
 from zato.server.pattern.api import FanOut
 from zato.server.pattern.api import InvokeRetry
@@ -81,28 +62,12 @@ from zato.cy.reqresp.response import Response
 from zato.common.ext.dataclasses import dataclass
 from zato.common.marshal_.api import Model, ModelCtx
 from zato.server.connection.cloud.microsoft_dataverse import DataverseClient
-from zato.simpleio import (
-    AsIs,
-    CSV,
-    Bool,
-    Date,
-    DateTime,
-    Dict,
-    Decimal,
-    DictList,
-    Elem as SIOElem,
-    Float,
-    Int,
-    List,
-    Opaque,
-    Text,
-    UTC,
-    UUID,
-)
+from zato.simpleio import AsIs, CSV, Bool, Date, DateTime, Dict, Decimal, DictList, Elem as SIOElem, Float, Int, List, \
+     Opaque, Text, UTC, UUID
 
 # For pyflakes
 AsIs = AsIs
-CSV = CSV  # type: ignore
+CSV = CSV # type: ignore
 Bool = Bool
 dataclass = dataclass
 Date = Date
@@ -118,8 +83,8 @@ Model = Model
 ModelCtx = ModelCtx
 Opaque = Opaque
 Text = Text
-UTC = UTC  # type: ignore
-UUID = UUID  # type: ignore
+UTC = UTC # type: ignore
+UUID = UUID # type: ignore
 
 # ################################################################################################################################
 
@@ -131,23 +96,8 @@ if 0:
     from zato.common.crypto.api import ServerCryptoManager
     from zato.common.odb.api import ODBManager
     from zato.common.rules.api import RulesManager
-    from zato.common.typing_ import (
-        any_,
-        anydict,
-        anydictnone,
-        boolnone,
-        callable_,
-        callnone,
-        dictnone,
-        intnone,
-        listnone,
-        modelnone,
-        strdict,
-        strdictnone,
-        strstrdict,
-        strnone,
-        strlist,
-    )
+    from zato.common.typing_ import any_, anydict, anydictnone, boolnone, callable_, callnone, dictnone, intnone, \
+        listnone, modelnone, strdict, strdictnone, strstrdict, strnone, strlist
     from zato.common.util.time_ import TimeUtil
     from zato.distlock import Lock
     from zato.server.connection.ftp import FTPStore
@@ -156,7 +106,6 @@ if 0:
     from zato.server.base.parallel import ParallelServer
     from zato.server.config import ConfigDict, ConfigStore
     from zato.simpleio import CySimpleIO
-
     anydictnone = anydictnone
     callnone = callnone
     dictnone = dictnone
@@ -167,7 +116,7 @@ if 0:
     callable_ = callable_
     ConfigDict = ConfigDict
     ConfigStore = ConfigStore
-    CySimpleIO = CySimpleIO  # type: ignore
+    CySimpleIO = CySimpleIO # type: ignore
     FTPStore = FTPStore
     ODBManager = ODBManager
     ParallelServer = ParallelServer
@@ -179,11 +128,11 @@ if 0:
 # ################################################################################################################################
 
 logger = logging.getLogger(__name__)
-_get_logger = logging.getLogger
+_get_logger=logging.getLogger
 
 # ################################################################################################################################
 
-NOT_GIVEN = "ZATO_NOT_GIVEN"
+NOT_GIVEN = 'ZATO_NOT_GIVEN'
 
 # ################################################################################################################################
 
@@ -205,45 +154,32 @@ _wsgi_channels = {CHANNEL.HTTP_SOAP, CHANNEL.INVOKE, CHANNEL.INVOKE_ASYNC}
 
 # ################################################################################################################################
 
-_response_raw_types = (
-    bytes,
-    str,
-    dict,
-    list,
-    tuple,
-    EtreeElement,
-    Model,
-    ObjectifiedElement,
-)
+_response_raw_types=(bytes, str, dict, list, tuple, EtreeElement, Model, ObjectifiedElement)
 _utcnow = utcnow
 
 # ################################################################################################################################
 
-before_handle_hooks = ("before_handle",)
-after_handle_hooks = ("after_handle",)
+before_handle_hooks = ('before_handle',)
+after_handle_hooks = ('after_handle',)
 
 # The almost identical methods below are defined separately because they are used in critical paths
 # where every if counts.
 
-
-def call_hook_no_service(hook: "callable_") -> "None":
+def call_hook_no_service(hook:'callable_') -> 'None':
     try:
         hook()
     except Exception:
-        logger.error("Can't run hook `%s`, e:`%s`", hook, format_exc())
+        logger.error('Can\'t run hook `%s`, e:`%s`', hook, format_exc())
 
-
-def call_hook_with_service(hook: "callable_", service: "Service") -> "None":
+def call_hook_with_service(hook:'callable_', service:'Service') -> 'None':
     try:
         hook(service)
     except Exception:
-        logger.error("Can't run hook `%s`, e:`%s`", hook, format_exc())
+        logger.error('Can\'t run hook `%s`, e:`%s`', hook, format_exc())
 
-
-internal_invoke_keys = {"target", "set_response_func", "cid"}
+internal_invoke_keys = {'target', 'set_response_func', 'cid'}
 
 # ################################################################################################################################
-
 
 class ModuleCtx:
     HTTP_Channels = {CHANNEL.HTTP_SOAP, CHANNEL.INVOKE}
@@ -251,57 +187,42 @@ class ModuleCtx:
     Channel_Service = CHANNEL.SERVICE
     Pattern_Call_Channels = {CHANNEL.FANOUT_CALL, CHANNEL.PARALLEL_EXEC_CALL}
 
-
 # ################################################################################################################################
-
 
 @dataclass(init=False)
 class AsyncCtx:
-    """Used by self.invoke_async to relay context of the invocation."""
-
+    """ Used by self.invoke_async to relay context of the invocation.
+    """
     calling_service: str
     service_name: str
     cid: str
     data: str
     data_format: str
-    zato_ctx: "any_"
-    environ: "anydict"
-    callback: "listnone" = None
-
+    zato_ctx: 'any_'
+    environ: 'anydict'
+    callback: 'listnone' = None
 
 # ################################################################################################################################
 
-
 class ChannelInfo:
-    """Conveys information abouts the channel that a service is invoked through.
+    """ Conveys information abouts the channel that a service is invoked through.
     Available in services as self.channel or self.chan.
     """
-
-    __slots__ = (
-        "id",
-        "name",
-        "type",
-        "data_format",
-        "is_internal",
-        "match_target",
-        "impl",
-        "security",
-        "sec",
-        "gateway_service_list",
-    )
+    __slots__ = ('id', 'name', 'type', 'data_format', 'is_internal', 'match_target', 'impl', 'security', 'sec',
+        'gateway_service_list')
 
     def __init__(
         self,
-        id: "intnone",
-        name: "strnone",
-        type: "strnone",
-        data_format: "strnone",
-        is_internal: "boolnone",
-        match_target: "any_",
-        security: "ChannelSecurityInfo",
-        impl: "any_",
-        gateway_service_list: "strnone" = None,
-    ) -> "None":
+        id: 'intnone',
+        name: 'strnone',
+        type: 'strnone',
+        data_format: 'strnone',
+        is_internal: 'boolnone',
+        match_target: 'any_',
+        security: 'ChannelSecurityInfo',
+        impl: 'any_',
+        gateway_service_list: 'strnone' = None
+    ) -> 'None':
         self.id = id
         self.name = name
         self.type = type
@@ -312,32 +233,30 @@ class ChannelInfo:
         self.security = self.sec = security
         self.gateway_service_list = gateway_service_list
 
-    def __repr__(self) -> "str":
+    def __repr__(self) -> 'str':
         return make_repr(self)
 
-    def to_dict(self, needs_impl: "bool" = False) -> "strdict":
+    def to_dict(self, needs_impl:'bool'=False) -> 'strdict':
         out = {
-            "id": self.id,
-            "name": self.name,
-            "type": self.type,
-            "data_format": self.data_format,
-            "is_internal": self.is_internal,
-            "match_target": self.match_target,
-            "gateway_service_list": self.gateway_service_list,
-            "security": self.security.to_dict(needs_impl) if self.security else None,
+            'id': self.id,
+            'name': self.name,
+            'type': self.type,
+            'data_format': self.data_format,
+            'is_internal': self.is_internal,
+            'match_target': self.match_target,
+            'gateway_service_list': self.gateway_service_list,
+            'security': self.security.to_dict(needs_impl) if self.security else None,
         }
 
         if needs_impl:
-            out["impl"] = self.impl
+            out['impl'] = self.impl
 
         return out
 
-
 # ################################################################################################################################
 
-
 class ChannelSecurityInfo:
-    """Contains information about a security definition assigned to a channel, if any.
+    """ Contains information about a security definition assigned to a channel, if any.
     Available in services as:
 
     * self.channel.security
@@ -346,167 +265,151 @@ class ChannelSecurityInfo:
     * self.chan.security
     * self.chan.sec
     """
+    __slots__ = ('id', 'name', 'type', 'username', 'impl')
 
-    __slots__ = ("id", "name", "type", "username", "impl")
-
-    def __init__(
-        self,
-        id: "intnone",
-        name: "strnone",
-        type: "strnone",
-        username: "strnone",
-        impl: "any_",
-    ) -> "None":
+    def __init__(self, id:'intnone', name:'strnone', type:'strnone', username:'strnone', impl:'any_') -> 'None':
         self.id = id
         self.name = name
         self.type = type
         self.username = username
         self.impl = impl
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def to_dict(self, needs_impl: "bool" = False) -> "strdict":
+    def to_dict(self, needs_impl:'bool'=False) -> 'strdict':
         out = {
-            "id": self.id,
-            "name": self.name,
-            "type": self.type,
-            "username": self.username,
+            'id': self.id,
+            'name': self.name,
+            'type': self.type,
+            'username': self.username,
         }
 
         if needs_impl:
-            out["impl"] = self.impl
+            out['impl'] = self.impl
 
         return out
 
-
 # ################################################################################################################################
-
 
 class AMQPFacade:
-    __slots__ = ("publish",)
-
+    __slots__ = ('publish',)
 
 # ################################################################################################################################
 
-
 class PatternsFacade:
-    """The API through which services make use of integration patterns."""
+    """ The API through which services make use of integration patterns.
+    """
+    __slots__ = ('invoke_retry', 'fanout', 'parallel')
 
-    __slots__ = ("invoke_retry", "fanout", "parallel")
-
-    def __init__(
-        self, invoking_service: "Service", cache: "anydict", lock: "RLock"
-    ) -> "None":
+    def __init__(self, invoking_service:'Service', cache:'anydict', lock:'RLock') -> 'None':
         self.invoke_retry = InvokeRetry(invoking_service)
         self.fanout = FanOut(invoking_service, cache, lock)
         self.parallel = ParallelExec(invoking_service, cache, lock)
 
-
 # ################################################################################################################################
 
-
 class Service:
-    """A base class for all services deployed on Zato servers, no matter the transport and protocol, be it REST, AMQP
+    """ A base class for all services deployed on Zato servers, no matter the transport and protocol, be it REST, AMQP
     or any other, regardless whether they arere built-in or user-defined ones.
     """
 
-    process_name: "str" = "No name"
+    process_name:'str' = 'No name'
 
-    rest: "RESTFacade"
-    schedule: "SchedulerFacade"
-    security: "SecurityFacade"
+    rest: 'RESTFacade'
+    schedule: 'SchedulerFacade'
+    security: 'SecurityFacade'
 
-    call_hooks: "bool" = True
+    call_hooks:'bool' = True
     _filter_by = None
-    enforce_service_invokes: "bool"
+    enforce_service_invokes: 'bool'
     invokes = []
     http_method_handlers = {}
 
     # Class-wide attributes shared by all services thus created here instead of assigning to self.
     cloud = Cloud()
-    odb: "ODBManager"
-    static_config: "Bunch"
+    odb:'ODBManager'
+    static_config:'Bunch'
 
-    email: "EMailAPI | None" = None
-    search: "SearchAPI | None" = None
-    patterns: "PatternsFacade | None" = None
+    email:'EMailAPI | None' = None
+    search:'SearchAPI | None' = None
+    patterns: 'PatternsFacade | None' = None
 
     amqp = AMQPFacade()
     commands = CommandsFacade()
 
-    _worker_store: "WorkerStore"
-    _worker_config: "ConfigStore"
+    _worker_store:'WorkerStore'
+    _worker_config:'ConfigStore'
 
-    _has_before_job_hooks: "bool" = False
-    _has_after_job_hooks: "bool" = False
+    _has_before_job_hooks:'bool' = False
+    _has_after_job_hooks:'bool' = False
     _before_job_hooks = []
     _after_job_hooks = []
 
-    has_sio: "bool"
+    has_sio:'bool'
 
     # Cython based SimpleIO definition created by service store when the class is deployed
-    _sio: "CySimpleIO"
+    _sio:'CySimpleIO'
 
     # Crypto operations
-    crypto: "ServerCryptoManager"
+    crypto:'ServerCryptoManager'
 
     # Audit log
-    audit_pii: "AuditPII"
+    audit_pii:'AuditPII'
 
     # Vendors - Keysight
-    keysight: "KeysightContainer"
+    keysight: 'KeysightContainer'
 
-    server: "ParallelServer"
-    broker_client: "BrokerClient"
-    time: "TimeUtil"
+    server: 'ParallelServer'
+    broker_client: 'BrokerClient'
+    time: 'TimeUtil'
 
     # These two are the same
-    chan: "ChannelInfo"
-    channel: "ChannelInfo"
+    chan: 'ChannelInfo'
+    channel: 'ChannelInfo'
 
     # When was the service invoked
-    invocation_time: "datetime"
+    invocation_time: 'datetime'
 
     # When did our 'handle' method finished processing the request
-    handle_return_time: "datetime"
+    handle_return_time: 'datetime'
 
     # # A timedelta object with the processing time up to microseconds
-    processing_time_raw: "timedelta"
+    processing_time_raw: 'timedelta'
 
     # Processing time in milliseconds
-    processing_time: "float"
+    processing_time: 'float'
 
     # Monitoring
-    needs_datadog_logging: "bool"
-    datadog_context: "DatadogContext" = None  # type: ignore
-    metrics: "ServiceMetrics"
+    needs_datadog_logging: 'bool'
+    datadog_context: 'DatadogContext' = None # type: ignore
+    metrics: 'ServiceMetrics'
 
     # Rule engine
-    rules: "RulesManager"
+    rules: 'RulesManager'
 
-    component_enabled_odoo: "bool"
-    component_enabled_email: "bool"
-    component_enabled_search: "bool"
+    component_enabled_odoo: 'bool'
+    component_enabled_email: 'bool'
+    component_enabled_search: 'bool'
 
-    cache: "CacheAPI"
+    cache: 'CacheAPI'
 
-    def __init__(self, *ignored_args: "any_", **ignored_kwargs: "any_") -> "None":
+    def __init__(
+        self,
+        *ignored_args:'any_',
+        **ignored_kwargs:'any_'
+    ) -> 'None':
 
-        self.name = (
-            self.__class__.__service_name
-        )  # Will be set through .get_name by Service Store
-        self.impl_name = (
-            self.__class__.__service_impl_name
-        )  # Same setup as in self.name
-        self.cid = ""
-        self.in_reply_to = ""
-        self.data_format = ""
-        self.transport = ""
-        self.wsgi_environ = {}  # type: anydict
-        self.job_type = ""  # type: str
+        self.name = self.__class__.__service_name # Will be set through .get_name by Service Store
+        self.impl_name = self.__class__.__service_impl_name # Same setup as in self.name
+        self.cid = ''
+        self.in_reply_to = ''
+        self.data_format = ''
+        self.transport = ''
+        self.wsgi_environ = {} # type: anydict
+        self.job_type = ''     # type: str
         self.environ = Bunch()
-        self.request = Request(self)  # type: Request
-        self.response = Response()  # type: ignore
+        self.request = Request(self) # type: Request
+        self.response = Response() # type: ignore
 
         # This is where user configuration is kept
         self.config = Bunch()
@@ -515,10 +418,8 @@ class Service:
         # Only self.config should be used in new services.
         self.user_config = Bunch()
 
-        self.usage = 0  # How many times the service has been invoked
-        self.slow_threshold = (
-            maxint  # After how many ms to consider the response came too late
-        )
+        self.usage = 0 # How many times the service has been invoked
+        self.slow_threshold = maxint # After how many ms to consider the response came too late
 
         self.out = self.outgoing = Outgoing(
             self.amqp,
@@ -529,93 +430,90 @@ class Service:
             self._worker_config.out_sap,
             self._worker_store.outconn_ldap,
             self._worker_store.outconn_mongodb,
-        )  # type: Outgoing
+        ) # type: Outgoing
 
         # REST facade for outgoing connections
         self.rest = RESTFacade()
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @staticmethod
-    def get_name_static(class_: "type[Service]") -> "str":
-        return Service.get_name(class_)  # type: ignore
+    def get_name_static(class_:'type[Service]') -> 'str':
+        return Service.get_name(class_) # type: ignore
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @classmethod
-    def get_name(class_: "type_[Service]") -> "str":  # type: ignore
-        """Returns a service's name, settings its .name attribute along. This will
+    def get_name(class_:'type_[Service]') -> 'str': # type: ignore
+        """ Returns a service's name, settings its .name attribute along. This will
         be called once while the service is being deployed.
         """
-        if not hasattr(class_, "__service_name"):
-            name = getattr(class_, "name", None)
+        if not hasattr(class_, '__service_name'):
+            name = getattr(class_, 'name', None)
             if not name:
                 impl_name = class_.get_impl_name()
                 name = service_name_from_impl(impl_name)
                 name = class_.convert_impl_name(name)
 
-            class_.__service_name = name  # type: str
+            class_.__service_name = name # type: str
 
         return class_.__service_name
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @classmethod
-    def get_impl_name(class_: "type_[Service]") -> "str":  # type: ignore
-        if not hasattr(class_, "__service_impl_name"):
-            class_.__service_impl_name = "{}.{}".format(
-                class_.__service_module_name, class_.__name__
-            )
+    def get_impl_name(class_:'type_[Service]') -> 'str': # type: ignore
+        if not hasattr(class_, '__service_impl_name'):
+            class_.__service_impl_name = '{}.{}'.format(class_.__service_module_name, class_.__name__)
         return class_.__service_impl_name
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @staticmethod
-    def convert_impl_name(name: "str") -> "str":
+    def convert_impl_name(name:'str') -> 'str':
 
-        split = uncamelify(name).split(".")
+        split = uncamelify(name).split('.')
 
         path, class_name = split[:-1], split[-1]
-        path = [elem.replace("_", "-") for elem in path]
+        path = [elem.replace('_', '-') for elem in path]
 
-        class_name = class_name[1:] if class_name.startswith("-") else class_name
-        class_name = class_name.replace(".-", ".").replace("_-", "_")
+        class_name = class_name[1:] if class_name.startswith('-') else class_name
+        class_name = class_name.replace('.-', '.').replace('_-', '_')
 
-        return "{}.{}".format(".".join(path), class_name)
+        return '{}.{}'.format('.'.join(path), class_name)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @classmethod
-    def zato_set_module_name(class_: "type_[Service]", path: "str") -> "str":  # type: ignore
-        if not hasattr(class_, "__service_module_name"):
-            if "zato" in path and "internal" in path:
+    def zato_set_module_name(class_:'type_[Service]', path:'str') -> 'str': # type: ignore
+        if not hasattr(class_, '__service_module_name'):
+            if 'zato' in path and 'internal' in path:
                 mod_name = class_.__module__
             else:
                 mod_name = get_module_name_by_path(path)
             class_.__service_module_name = mod_name
         return class_.__service_module_name
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @classmethod
-    def add_http_method_handlers(class_: "type_[Service]") -> "None":  # type: ignore
+    def add_http_method_handlers(class_:'type_[Service]') -> 'None': # type: ignore
 
         for name in dir(class_):
-            if name.startswith("handle_"):
+            if name.startswith('handle_'):
 
-                if not getattr(class_, "http_method_handlers", False):
+                if not getattr(class_, 'http_method_handlers', False):
                     class_.http_method_handlers = {}
 
-                method = name.replace("handle_", "")
+                method = name.replace('handle_', '')
                 class_.http_method_handlers[method] = getattr(class_, name)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _init(self, may_have_wsgi_environ: "bool" = False) -> "None":
-        """Actually initializes the service."""
-        self.slow_threshold = self.server.service_store.services[self.impl_name][
-            "slow_threshold"
-        ]
+    def _init(self, may_have_wsgi_environ:'bool'=False) -> 'None':
+        """ Actually initializes the service.
+        """
+        self.slow_threshold = self.server.service_store.services[self.impl_name]['slow_threshold']
 
         # The if's below are meant to be written in this way because we don't want any unnecessary attribute lookups
         # and method calls in this method - it's invoked each time a service is executed. The attributes are set
@@ -624,9 +522,7 @@ class Service:
 
         if self.component_enabled_email:
             if not Service.email:
-                Service.email = EMailAPI(
-                    self._worker_store.email_smtp_api, self._worker_store.email_imap_api
-                )
+                Service.email = EMailAPI(self._worker_store.email_smtp_api, self._worker_store.email_imap_api)
 
         if self.component_enabled_search:
             if not Service.search:
@@ -637,15 +533,7 @@ class Service:
 
         # self.has_sio attribute is set by ServiceStore during deployment
         if self.has_sio:
-            self.request.init(
-                True,
-                self.cid,
-                self._sio,
-                self.data_format,
-                self.transport,
-                self.wsgi_environ,
-                self.server.encrypt,
-            )
+            self.request.init(True, self.cid, self._sio, self.data_format, self.transport, self.wsgi_environ, self.server.encrypt)
             self.response.init(self.cid, self._sio, self.data_format)
 
         # Cache is always enabled
@@ -658,30 +546,30 @@ class Service:
         self.keysight = KeysightContainer()
         self.keysight.init(self.cid, self._worker_store.worker_config.out_plain_http)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def set_response_data(self, service: "Service", **kwargs: "any_") -> "any_":
+    def set_response_data(self, service:'Service', **kwargs:'any_') -> 'any_':
         response = service.response.payload
         if not isinstance(response, _response_raw_types):
 
-            if hasattr(response, "getvalue"):
-                response = response.getvalue(serialize=kwargs.get("serialize"))
-                if kwargs.get("as_bunch"):
+            if hasattr(response, 'getvalue'):
+                response = response.getvalue(serialize=kwargs.get('serialize'))
+                if kwargs.get('as_bunch'):
                     response = bunchify(response)
 
-            elif hasattr(response, "to_dict"):
+            elif hasattr(response, 'to_dict'):
                 response = response.to_dict()
 
-            elif hasattr(response, "to_json"):
+            elif hasattr(response, 'to_json'):
                 response = response.to_json()
 
             service.response.payload = response
 
         return response
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _invoke(self, service: "Service", channel: "str") -> "None":
+    def _invoke(self, service:'Service', channel:'str') -> 'None':
         #
         # If channel is HTTP and there are any per-HTTP verb methods, it means we want for the service to be a REST target.
         # Let's say it is POST. If we have handle_POST, it is invoked. If there is no handle_POST,
@@ -716,103 +604,77 @@ class Service:
         else:
             service.handle()
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def extract_target(self, name: "str") -> "tuple[str, str]":
-        """Splits a service's name into name and target, if the latter is provided on input at all."""
+    def extract_target(self, name:'str') -> 'tuple[str, str]':
+        """ Splits a service's name into name and target, if the latter is provided on input at all.
+        """
         # It can be either a name or a name followed by the target to invoke the service on,
         # i.e. 'myservice' or 'myservice@mytarget'.
-        if "@" in name:
-            name, target = name.split("@")
+        if '@' in name:
+            name, target = name.split('@')
             if not target:
-                raise ZatoException(
-                    self.cid, "Target must not be empty in `{}`".format(name)
-                )
+                raise ZatoException(self.cid, 'Target must not be empty in `{}`'.format(name))
         else:
-            target = ""
+            target = ''
 
         return name, target
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def update_handle(
-        self,
-        set_response_func,  # type: callable_
-        service,  # type: Service
-        raw_request,  # type: any_
-        channel,  # type: str
-        data_format,  # type: str
-        transport,  # type: str
-        server,  # type: ParallelServer
-        broker_client,  # type: BrokerClient | None
+    def update_handle(self,
+        set_response_func, # type: callable_
+        service,       # type: Service
+        raw_request,   # type: any_
+        channel,       # type: str
+        data_format,   # type: str
+        transport,     # type: str
+        server,        # type: ParallelServer
+        broker_client, # type: BrokerClient | None
         worker_store,  # type: WorkerStore
-        cid,  # type: str
-        simple_io_config,  # type: anydict
-        *args: "any_",
-        **kwargs: "any_",
-    ) -> "any_":
+        cid,           # type: str
+        simple_io_config, # type: anydict
+        *args:'any_',
+        **kwargs:'any_'
+    ) -> 'any_':
 
-        self.process_name = kwargs.get("process_name") or service.process_name
+        self.process_name = kwargs.get('process_name') or service.process_name
 
         # Configure logging depending on whether monitoring is enabled ..
         if service.needs_datadog_logging:
-            service.logger = DatadogLogger(
-                cid, server, service.name, self.process_name, self
-            )
+            service.logger = DatadogLogger(cid, server, service.name, self.process_name, self)
         else:
 
             # .. no Datadog = use stdlib's logger.
-            service.logger = _get_logger(service.name)  # type: Logger
+            service.logger = _get_logger(service.name) # type: Logger
 
         # .. now we can assign the logger to our request object.
         service.request.logger = service.logger
 
-        wsgi_environ = kwargs.get("wsgi_environ", {})
-        payload = wsgi_environ.get("zato.request.payload")
-        channel_item = wsgi_environ.get("zato.channel_item", {})
+        wsgi_environ = kwargs.get('wsgi_environ', {})
+        payload = wsgi_environ.get('zato.request.payload')
+        channel_item = wsgi_environ.get('zato.channel_item', {})
 
-        zato_response_headers_container = kwargs.get("zato_response_headers_container")
+        zato_response_headers_container = kwargs.get('zato_response_headers_container')
 
         # Here's an edge case. If a SOAP request has a single child in Body and this child is an empty element
         # (though possibly with attributes), checking for 'not payload' alone won't suffice - this evaluates
         # to False so we'd be parsing the payload again superfluously.
         if not isinstance(payload, ObjectifiedElement) and not payload:
-            payload = payload_from_request(
-                server.json_parser,
-                cid,
-                raw_request,
-                data_format,
-                transport,
-                channel_item,
-            )
+            payload = payload_from_request(server.json_parser, cid, raw_request, data_format, transport, channel_item)
 
-        job_type = kwargs.get("job_type") or ""
-        channel_params = kwargs.get("channel_params", {})
-        merge_channel_params = kwargs.get("merge_channel_params", True)
-        params_priority = kwargs.get("params_priority", PARAMS_PRIORITY.DEFAULT)
+        job_type = kwargs.get('job_type') or ''
+        channel_params = kwargs.get('channel_params', {})
+        merge_channel_params = kwargs.get('merge_channel_params', True)
+        params_priority = kwargs.get('params_priority', PARAMS_PRIORITY.DEFAULT)
 
-        service.update(
-            service,
-            channel,
-            server,
-            broker_client,  # type: ignore
-            worker_store,
-            cid,
-            payload,
-            raw_request,
-            transport,
-            simple_io_config,
-            data_format,
-            wsgi_environ,
-            job_type=job_type,
-            channel_params=channel_params,
-            merge_channel_params=merge_channel_params,
-            params_priority=params_priority,
-            in_reply_to=wsgi_environ.get("zato.request_ctx.in_reply_to", None),
-            environ=kwargs.get("environ"),
-            channel_info=kwargs.get("channel_info"),
-            channel_item=channel_item,
-        )
+        service.update(service, channel, server, broker_client, # type: ignore
+            worker_store, cid, payload, raw_request, transport, simple_io_config, data_format, wsgi_environ,
+            job_type=job_type, channel_params=channel_params,
+            merge_channel_params=merge_channel_params, params_priority=params_priority,
+            in_reply_to=wsgi_environ.get('zato.request_ctx.in_reply_to', None), environ=kwargs.get('environ'),
+            channel_info=kwargs.get('channel_info'),
+            channel_item=channel_item)
 
         # Datadog spans - created here but finished after handle() completes
         _datadog_span = None
@@ -821,29 +683,29 @@ class Service:
         if service.needs_datadog_logging:
 
             # We may have it from our caller ..
-            _datadog_parent_context = kwargs.get("datadog_context")
+            _datadog_parent_context = kwargs.get('datadog_context')
 
             # .. build the service name for Datadog ..
             if self.server.env_name:
-                _dd_service_name = f"{self.server.env_name} | {service.name}"
+                _dd_service_name = f'{self.server.env_name} | {service.name}'
             else:
                 _dd_service_name = service.name
 
             # .. build a span indicating that we're being invoked ..
             _datadog_span = self.server.datadog_tracer.start_span(
-                name="",
+                name='',
                 service=_dd_service_name,
-                resource=f"Invoker",
-                child_of=_datadog_parent_context,
+                resource=f'Invoker',
+                child_of=_datadog_parent_context
             )
 
             # .. set our metadata ..
-            _datadog_span.set_tag("cid", self.cid)
-            _datadog_span.set_tag("zato_process", self.process_name)
-            _datadog_span.set_tag("zato_service", service.name)
-            _datadog_span.set_tag("zato_env_name", self.server.env_name)
-            _datadog_span.set_tag("zato_message_level", "INFO")
-            _datadog_span.set_tag("zato_message", f"Service was invoked")
+            _datadog_span.set_tag('cid', self.cid)
+            _datadog_span.set_tag('zato_process', self.process_name)
+            _datadog_span.set_tag('zato_service', service.name)
+            _datadog_span.set_tag('zato_env_name', self.server.env_name)
+            _datadog_span.set_tag('zato_message_level', 'INFO')
+            _datadog_span.set_tag('zato_message', f'Service was invoked')
 
             # .. store it for possible later use ..
             self.datadog_context = _datadog_span.context
@@ -857,34 +719,30 @@ class Service:
 
             # .. if this is a REST channel, create a span for it ..
             if channel == CHANNEL.HTTP_SOAP and channel_item:
-                channel_name = channel_item.get("name", "")
-                request_method = wsgi_environ.get("REQUEST_METHOD", "")
-                raw_uri = wsgi_environ.get("RAW_URI", "")
+                channel_name = channel_item.get('name', '')
+                request_method = wsgi_environ.get('REQUEST_METHOD', '')
+                raw_uri = wsgi_environ.get('RAW_URI', '')
                 _datadog_channel_span = self.server.datadog_tracer.start_span(
-                    name="zato.http.channel",
+                    name='zato.http.channel',
                     service=_dd_service_name,
-                    resource=f"REST Channel: {channel_name}",
-                    child_of=_datadog_span.context,
+                    resource=f'REST Channel: {channel_name}',
+                    child_of=_datadog_span.context
                 )
-                _datadog_channel_span.set_tag("cid", self.cid)
-                _datadog_channel_span.set_tag("zato_process", self.process_name)
-                _datadog_channel_span.set_tag("zato_service", service.name)
-                _datadog_channel_span.set_tag("zato_env_name", self.server.env_name)
-                _datadog_channel_span.set_tag("zato_message_level", "INFO")
-                _datadog_channel_span.set_tag(
-                    "zato_message", f"{request_method} {raw_uri}"
-                )
+                _datadog_channel_span.set_tag('cid', self.cid)
+                _datadog_channel_span.set_tag('zato_process', self.process_name)
+                _datadog_channel_span.set_tag('zato_service', service.name)
+                _datadog_channel_span.set_tag('zato_env_name', self.server.env_name)
+                _datadog_channel_span.set_tag('zato_message_level', 'INFO')
+                _datadog_channel_span.set_tag('zato_message', f'{request_method} {raw_uri}')
 
         # Increment invocation counter for Grafana Cloud
         if server.is_grafana_cloud_enabled:
-            service.metrics.incr(
-                "zato_service_" + service.name.replace(".", "_").replace("-", "_")
-            )
+            service.metrics.incr('zato_service_' + service.name.replace('.', '_').replace('-', '_'))
 
         # It's possible the call will be completely filtered out. The uncommonly looking not self.accept shortcuts
         # if ServiceStore replaces self.accept with None in the most common case of this method's not being
         # implemented by user services.
-        if (not self.accept) or service.accept():  # type: ignore
+        if (not self.accept) or service.accept(): # type: ignore
 
             # Assumes it goes fine by default
             e, exc_formatted = None, None
@@ -896,14 +754,14 @@ class Service:
                 # All hooks are optional so we check if they have not been replaced with None by ServiceStore.
 
                 # Called before .handle - catches exceptions
-                if service.call_hooks and service.before_handle:  # type: ignore
+                if service.call_hooks and service.before_handle: # type: ignore
                     call_hook_no_service(service.before_handle)
 
                 # This is the place where the service is invoked
                 self._invoke(service, channel)
 
                 # Called after .handle - catches exceptions
-                if service.call_hooks and service.after_handle:  # type: ignore
+                if service.call_hooks and service.after_handle: # type: ignore
                     call_hook_no_service(service.after_handle)
 
             except Exception as ex:
@@ -913,19 +771,17 @@ class Service:
                 try:
 
                     # This obtains the response
-                    response = set_response_func(
-                        service, data_format=data_format, transport=transport, **kwargs
-                    )
+                    response = set_response_func(service, data_format=data_format, transport=transport, **kwargs)
 
                     # If this was fan-out/fan-in we need to always notify our callbacks no matter the result
                     if channel in ModuleCtx.Pattern_Call_Channels:
 
                         if channel == CHANNEL.FANOUT_CALL:
-                            fanout = self.patterns.fanout  # type: ignore
+                            fanout = self.patterns.fanout # type: ignore
                             func = fanout.on_call_finished
                             exc_data = e
                         else:
-                            parallel = self.patterns.parallel  # type: ignore
+                            parallel = self.patterns.parallel # type: ignore
                             func = parallel.on_call_finished
                             exc_data = exc_formatted
 
@@ -941,9 +797,7 @@ class Service:
                     # that we are invoking.
                     if zato_response_headers_container is not None:
                         if service.response.headers:
-                            zato_response_headers_container.update(
-                                service.response.headers
-                            )
+                            zato_response_headers_container.update(service.response.headers)
 
                 except Exception as resp_e:
 
@@ -966,24 +820,22 @@ class Service:
         # We don't accept it but some response needs to be returned anyway.
         else:
             response = service.response
-            response.payload = ""
+            response.payload = ''
             response.status_code = BAD_REQUEST
 
         # If we are told always to skip response elements, this is where we make use of it.
-        _zato_needs_response_wrapper = getattr(
-            service.__class__, "_zato_needs_response_wrapper", None
-        )
+        _zato_needs_response_wrapper = getattr(service.__class__, '_zato_needs_response_wrapper', None)
         if _zato_needs_response_wrapper is False:
-            kwargs["skip_response_elem"] = True
+            kwargs['skip_response_elem'] = True
 
-        if kwargs.get("skip_response_elem") and hasattr(response, "keys"):
+        if kwargs.get('skip_response_elem') and hasattr(response, 'keys'):
 
             # If if has .keys, it means it is a dict.
-            response = cast_("dict", response)  # type: ignore
+            response = cast_('dict', response) # type: ignore
 
             keys = list(response)
             try:
-                keys.remove("_meta")
+                keys.remove('_meta')
             except ValueError:
                 # This is fine, there was only the actual response element here,
                 # without the '_meta' pagination
@@ -995,13 +847,11 @@ class Service:
             # This covers responses that have only one top-level element
             # and that element's name is 'response' or, e.g. 'zato_amqp_...'
             if len(keys) == 1:
-                if response_elem == "response" or (
-                    isinstance(response_elem, str) and response_elem.startswith("zato")
-                ):
+                if response_elem == 'response' or (isinstance(response_elem, str) and response_elem.startswith('zato')):
                     return response[response_elem]
 
                 # This may be a dict response from a service, in which case we return it as is
-                elif isinstance(response, dict):  # type: ignore
+                elif isinstance(response, dict): # type: ignore
                     return response
 
             # .. otherwise, this could be a dictionary of elements other than the above
@@ -1012,24 +862,25 @@ class Service:
         else:
             return response
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def invoke_by_impl_name(
         self,
         impl_name,  # type: str
-        payload="",  # type: str | anydict
-        channel=CHANNEL.INVOKE,  # type: str
-        data_format=DATA_FORMAT.DICT,  # type: str
-        transport="",  # type: str
-        serialize=False,  # type: bool
-        as_bunch=False,  # type: bool
-        timeout=0,  # type: int
-        raise_timeout=True,  # type: bool
-        **kwargs: "any_",
-    ) -> "any_":
-        """Invokes a service synchronously by its implementation name (full dotted Python name)."""
+        payload='', # type: str | anydict
+        channel=CHANNEL.INVOKE,       # type: str
+        data_format=DATA_FORMAT.DICT, # type: str
+        transport='',       # type: str
+        serialize=False,    # type: bool
+        as_bunch=False,     # type: bool
+        timeout=0,          # type: int
+        raise_timeout=True, # type: bool
+        **kwargs:'any_'
+    ) -> 'any_':
+        """ Invokes a service synchronously by its implementation name (full dotted Python name).
+        """
         if self.impl_name == impl_name:
-            msg = "A service cannot invoke itself, name:[{}]".format(self.name)
+            msg = 'A service cannot invoke itself, name:[{}]'.format(self.name)
             self.logger.error(msg)
             raise ZatoException(self.cid, msg)
 
@@ -1053,29 +904,16 @@ class Service:
                 for name in extra_keys:
                     payload[name] = kwargs[name]
 
-        set_response_func = kwargs.pop("set_response_func", service.set_response_data)
+        set_response_func = kwargs.pop('set_response_func', service.set_response_data)
 
-        invoke_args = (
-            set_response_func,
-            service,
-            payload,
-            channel,
-            data_format,
-            transport,
-            self.server,
-            self.broker_client,
-            self._worker_store,
-            kwargs.pop("cid", self.cid),
-            {},
-        )
+        invoke_args = (set_response_func, service, payload, channel, data_format, transport, self.server,
+            self.broker_client, self._worker_store, kwargs.pop('cid', self.cid), {})
 
-        kwargs.update(
-            {
-                "serialize": serialize,
-                "as_bunch": as_bunch,
-                "datadog_context": getattr(self, "datadog_context", None),
-            }
-        )
+        kwargs.update({
+            'serialize':serialize,
+            'as_bunch': as_bunch,
+            'datadog_context': getattr(self, 'datadog_context', None),
+        })
 
         if timeout:
             g = None
@@ -1085,53 +923,50 @@ class Service:
             except Timeout:
                 if g:
                     g.kill()
-                logger.warning("Service `%s` timed out (%s)", service.name, self.cid)
+                logger.warning('Service `%s` timed out (%s)', service.name, self.cid)
                 if raise_timeout:
                     raise
         else:
             return self.update_handle(*invoke_args, **kwargs)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def invoke(self, zato_name: "any_", *args: "any_", **kwargs: "any_") -> "any_":
-        """Invokes a service synchronously by its name."""
+    def invoke(self, zato_name:'any_', *args:'any_', **kwargs:'any_') -> 'any_':
+        """ Invokes a service synchronously by its name.
+        """
 
         # The 'zato_name' parameter is actually a service class,
         # not its name, and we need to extract the name ourselves.
-        if isclass(zato_name) and issubclass(zato_name, Service):  # type: Service
+        if isclass(zato_name) and issubclass(zato_name, Service): # type: Service
             zato_name = zato_name.get_name()
 
-        return self.invoke_by_impl_name(
-            self.server.service_store.name_to_impl_name[zato_name], *args, **kwargs
-        )
+        return self.invoke_by_impl_name(self.server.service_store.name_to_impl_name[zato_name], *args, **kwargs)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def invoke_by_id(
-        self, service_id: "int", *args: "any_", **kwargs: "any_"
-    ) -> "any_":
-        """Invokes a service synchronously by its ID."""
-        return self.invoke_by_impl_name(
-            self.server.service_store.id_to_impl_name[service_id], *args, **kwargs
-        )
+    def invoke_by_id(self, service_id:'int', *args:'any_', **kwargs:'any_') -> 'any_':
+        """ Invokes a service synchronously by its ID.
+        """
+        return self.invoke_by_impl_name(self.server.service_store.id_to_impl_name[service_id], *args, **kwargs)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def invoke_async(
         self,
-        name,  # type: str
-        payload="",  # type: str
-        channel=CHANNEL.INVOKE_ASYNC,  # type: str
-        data_format=DATA_FORMAT.DICT,  # type: str
-        transport="",  # type: str
-        expiration=BROKER.DEFAULT_EXPIRATION,  # type: int
-        to_json_string=False,  # type: bool
-        cid="",  # type: str
-        callback=None,  # type: str | Service | None
-        zato_ctx=None,  # type: strdict | None
-        environ=None,  # type: strdict | None
-    ) -> "str":
-        """Invokes a service asynchronously by its name."""
+        name,       # type: str
+        payload='', # type: str
+        channel=CHANNEL.INVOKE_ASYNC, # type: str
+        data_format=DATA_FORMAT.DICT, # type: str
+        transport='', # type: str
+        expiration=BROKER.DEFAULT_EXPIRATION, # type: int
+        to_json_string=False, # type: bool
+        cid='',        # type: str
+        callback=None, # type: str | Service | None
+        zato_ctx=None, # type: strdict | None
+        environ=None   # type: strdict | None
+    ) -> 'str':
+        """ Invokes a service asynchronously by its name.
+        """
 
         zato_ctx = zato_ctx if zato_ctx is not None else {}
         environ = environ if environ is not None else {}
@@ -1149,7 +984,7 @@ class Service:
                 callback = self.name
 
         else:
-            sink = "{}-async-callback".format(self.name)
+            sink = '{}-async-callback'.format(self.name)
             if sink in self.server.service_store.name_to_impl_name:
                 callback = sink
 
@@ -1168,72 +1003,57 @@ class Service:
         async_ctx.environ = environ
 
         if callback:
-            async_ctx.callback = (
-                list(callback) if isinstance(callback, (list, tuple)) else [callback]
-            )
+            async_ctx.callback = list(callback) if isinstance(callback, (list, tuple)) else [callback]
 
         _ = spawn_greenlet(self._invoke_async, async_ctx, channel)
 
         return cid
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def _invoke_async(
         self,
-        ctx,  # type: AsyncCtx
-        channel,  # type: str
-        _async_callback=_async_callback,  # type: Service | str
-    ) -> "None":
+        ctx,     # type: AsyncCtx
+        channel, # type: str
+        _async_callback=_async_callback, # type: Service | str
+    ) -> 'None':
 
         # Invoke our target service ..
-        response = self.invoke(
-            ctx.service_name,
-            ctx.data,
-            data_format=ctx.data_format,
-            channel=channel,
-            skip_response_elem=True,
-        )
+        response = self.invoke(ctx.service_name, ctx.data, data_format=ctx.data_format, channel=channel, skip_response_elem=True)
 
         # .. and report back the response to our callback(s), if there are any.
         if ctx.callback:
-            for callback_service in ctx.callback:  # type: str
-                _ = self.invoke(
-                    callback_service,
-                    payload=response,
-                    channel=_async_callback,
-                    cid=new_cid,
-                    data_format=ctx.data_format,
-                    in_reply_to=ctx.cid,
-                    environ=ctx.environ,
-                    skip_response_elem=True,
-                )
+            for callback_service in ctx.callback: # type: str
+                _ = self.invoke(callback_service, payload=response, channel=_async_callback, cid=new_cid,
+                    data_format=ctx.data_format, in_reply_to=ctx.cid, environ=ctx.environ,
+                    skip_response_elem=True)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def publish(self, topic: "str", msg: "any_") -> "None":
+    def publish(self, topic:'str', msg:'any_') -> 'None':
 
         if not isinstance(msg, dict):
-            msg = {"msg": msg}
+            msg = {'msg': msg}
 
         self.broker_client.publish(
             msg,
-            exchange="pubsubapi",
+            exchange='pubsubapi',
             routing_key=topic,
             should_append_details=True,
         )
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def handle(self) -> "None":
-        """The only method Zato services need to implement in order to process
+    def handle(self) -> 'None':
+        """ The only method Zato services need to implement in order to process
         incoming requests.
         """
-        raise NotImplementedError("Should be overridden by subclasses (Service.handle)")
+        raise NotImplementedError('Should be overridden by subclasses (Service.handle)')
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def lock(self, name: "str" = "", *args: "any_", **kwargs: "any_") -> "Lock":
-        """Creates a distributed lock.
+    def lock(self, name:'str'='', *args:'any_', **kwargs:'any_') -> 'Lock':
+        """ Creates a distributed lock.
 
         name - defaults to self.name effectively making access to this service serialized
         ttl - defaults to 20 seconds and is the max time the lock will be held
@@ -1244,8 +1064,8 @@ class Service:
         # and the 3.0 -> 2.0 mapping is: ttl->expires, block=timeout
 
         if not args:
-            ttl = kwargs.get("ttl") or kwargs.get("expires") or 20
-            block = kwargs.get("block") or kwargs.get("timeout") or 10
+            ttl = kwargs.get('ttl') or kwargs.get('expires') or 20
+            block = kwargs.get('block') or kwargs.get('timeout') or 10
         else:
             if len(args) == 1:
                 ttl = args[0]
@@ -1256,114 +1076,121 @@ class Service:
 
         return self.server.zato_lock_manager(name or self.name, ttl=ttl, block=block)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def sleep(self, timeout: "int" = 1) -> "None":
+    def sleep(self, timeout:'int'=1) -> 'None':
         _gevent_sleep(timeout)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def accept(self, _zato_no_op_marker: "any_" = zato_no_op_marker) -> "bool":
+    def accept(self, _zato_no_op_marker:'any_'=zato_no_op_marker) -> 'bool':
         return True
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def run_in_thread(self, *args: "any_", **kwargs: "any_") -> "any_":
+    def run_in_thread(self, *args:'any_', **kwargs:'any_') -> 'any_':
         return _gevent_spawn(*args, **kwargs)
 
     spawn = run_in_thread
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @classmethod
-    def before_add_to_store(cls, logger: "Logger") -> "bool":
-        """Invoked right before the class is added to the service store."""
+    def before_add_to_store(cls, logger:'Logger') -> 'bool':
+        """ Invoked right before the class is added to the service store.
+        """
         return True
 
-    def before_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked  if the service has been defined as a job's invocation target,
+    def before_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked  if the service has been defined as a job's invocation target,
         regardless of the job's type.
         """
 
-    def before_one_time_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked if the service has been defined as a one-time job's
+    def before_one_time_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked if the service has been defined as a one-time job's
         invocation target.
         """
 
-    def before_interval_based_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked if the service has been defined as an interval-based job's
+    def before_interval_based_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked if the service has been defined as an interval-based job's
         invocation target.
         """
 
-    def before_handle(self, _zato_no_op_marker=zato_no_op_marker, *args, **kwargs):  # type: ignore
-        """Invoked just before the actual service receives the request data."""
+    def before_handle(self, _zato_no_op_marker=zato_no_op_marker, *args, **kwargs): # type: ignore
+        """ Invoked just before the actual service receives the request data.
+        """
 
-    def after_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked  if the service has been defined as a job's invocation target,
+    def after_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked  if the service has been defined as a job's invocation target,
         regardless of the job's type.
         """
 
-    def after_one_time_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked if the service has been defined as a one-time job's
+    def after_one_time_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked if the service has been defined as a one-time job's
         invocation target.
         """
 
-    def after_interval_based_job(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked if the service has been defined as an interval-based job's
+    def after_interval_based_job(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked if the service has been defined as an interval-based job's
         invocation target.
         """
 
-    def after_handle(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked right after the actual service has been invoked, regardless
+    def after_handle(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked right after the actual service has been invoked, regardless
         of whether the service raised an exception or not.
         """
 
-    def finalize_handle(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Offers the last chance to influence the service's operations."""
+    def finalize_handle(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Offers the last chance to influence the service's operations.
+        """
 
     @staticmethod
-    def after_add_to_store(logger):  # type: ignore
-        """Invoked right after the class has been added to the service store."""
+    def after_add_to_store(logger): # type: ignore
+        """ Invoked right after the class has been added to the service store.
+        """
 
-    def validate_input(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked right before handle. Any exception raised means handle will not be called."""
+    def validate_input(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked right before handle. Any exception raised means handle will not be called.
+        """
 
-    def validate_output(self, _zato_no_op_marker=zato_no_op_marker):  # type: ignore
-        """Invoked right after handle. Any exception raised means further hooks will not be called."""
+    def validate_output(self, _zato_no_op_marker=zato_no_op_marker): # type: ignore
+        """ Invoked right after handle. Any exception raised means further hooks will not be called.
+        """
 
-    def get_request_hash(self, _zato_no_op_marker=zato_no_op_marker, *args, **kwargs):  # type: ignore
-        """Lets services compute an incoming request's hash to decide whether i is already kept in cache,
+    def get_request_hash(self, _zato_no_op_marker=zato_no_op_marker, *args, **kwargs): # type: ignore
+        """ Lets services compute an incoming request's hash to decide whether i is already kept in cache,
         if one is configured for this request's channel.
         """
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     @staticmethod
     def update(
-        service,  # type: Service
-        channel_type,  # type: str
-        server,  # type: ParallelServer
-        broker_client,  # type: BrokerClient
-        _ignored,  # type: any_
-        cid,  # type: str
-        payload,  # type: any_
-        raw_request,  # type: any_
-        transport="",  # type: str
-        simple_io_config=None,  # type: anydictnone
-        data_format="",  # type: str
-        wsgi_environ=None,  # type: dictnone
-        job_type="",  # type: str
-        channel_params=None,  # type: dictnone
-        merge_channel_params=True,  # type: bool
-        params_priority="",  # type: str
-        in_reply_to="",  # type: str
-        environ=None,  # type: dictnone
-        init=True,  # type: bool
-        channel_info=None,  # type: ChannelInfo | None
-        channel_item=None,  # type: dictnone
-        _AMQP=CHANNEL.AMQP,  # type: str
-    ) -> "None":
-        """Takes a service instance and updates it with the current request's context data."""
+        service,               # type: Service
+        channel_type,          # type: str
+        server,                # type: ParallelServer
+        broker_client,         # type: BrokerClient
+        _ignored,              # type: any_
+        cid,                   # type: str
+        payload,               # type: any_
+        raw_request,           # type: any_
+        transport='',          # type: str
+        simple_io_config=None, # type: anydictnone
+        data_format='',        # type: str
+        wsgi_environ=None,     # type: dictnone
+        job_type='',           # type: str
+        channel_params=None,   # type: dictnone
+        merge_channel_params=True, # type: bool
+        params_priority='',        # type: str
+        in_reply_to='',        # type: str
+        environ=None,          # type: dictnone
+        init=True,             # type: bool
+        channel_info=None,     # type: ChannelInfo | None
+        channel_item=None,     # type: dictnone
+        _AMQP=CHANNEL.AMQP,            # type: str
+    ) -> 'None':
+        """ Takes a service instance and updates it with the current request's context data.
+        """
         wsgi_environ = wsgi_environ or {}
 
         service.server = server
@@ -1389,146 +1216,130 @@ class Service:
         service.in_reply_to = in_reply_to
         service.environ = environ or {}
 
-        channel_item = wsgi_environ.get("zato.channel_item") or {}
-        channel_item = cast_("strdict", channel_item)
-        sec_def_info = wsgi_environ.get("zato.sec_def", {})
+        channel_item = wsgi_environ.get('zato.channel_item') or {}
+        channel_item = cast_('strdict', channel_item)
+        sec_def_info = wsgi_environ.get('zato.sec_def', {})
 
         if channel_type == _AMQP:
-            service.request.amqp = AMQPRequestData(channel_item["amqp_msg"])
+            service.request.amqp = AMQPRequestData(channel_item['amqp_msg'])
 
         chan_sec_info = ChannelSecurityInfo(
-            sec_def_info.get("id"),
-            sec_def_info.get("name"),
-            sec_def_info.get("type"),
-            sec_def_info.get("username"),
-            sec_def_info.get("impl"),
+            sec_def_info.get('id'),
+            sec_def_info.get('name'),
+            sec_def_info.get('type'),
+            sec_def_info.get('username'),
+            sec_def_info.get('impl')
         )
 
         service.channel = service.chan = channel_info or ChannelInfo(
-            channel_item.get("id"),
-            channel_item.get("name"),
+            channel_item.get('id'),
+            channel_item.get('name'),
             channel_type,
-            channel_item.get("data_format"),
-            channel_item.get("is_internal"),
-            channel_item.get("match_target"),
-            chan_sec_info,
-            channel_item,
-            channel_item.get("gateway_service_list"),
+            channel_item.get('data_format'),
+            channel_item.get('is_internal'),
+            channel_item.get('match_target'),
+            chan_sec_info, channel_item,
+            channel_item.get('gateway_service_list')
         )
 
         if init:
             service._init(channel_type in _wsgi_channels)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def new_instance(
-        self, service_name: "str", *args: "any_", **kwargs: "any_"
-    ) -> "Service":
-        """Creates a new service instance without invoking its handle method."""
-        service: "Service"
-        service, _ = self.server.service_store.new_instance_by_name(
-            service_name, *args, **kwargs
-        )
+    def new_instance(self, service_name:'str', *args:'any_', **kwargs:'any_') -> 'Service':
+        """ Creates a new service instance without invoking its handle method.
+        """
+        service: 'Service'
+        service, _ = \
+            self.server.service_store.new_instance_by_name(service_name, *args, **kwargs)
 
-        _ = service.update(
-            service,
-            CHANNEL.NEW_INSTANCE,
-            self.server,
-            broker_client=self.broker_client,
-            _ignored=None,
-            cid=self.cid,
-            payload=self.request.payload,
-            raw_request=self.request.raw_request,
-            wsgi_environ=self.wsgi_environ,
-        )
+        _ = service.update(service, CHANNEL.NEW_INSTANCE, self.server, broker_client=self.broker_client, _ignored=None,
+            cid=self.cid, payload=self.request.payload, raw_request=self.request.raw_request, wsgi_environ=self.wsgi_environ)
 
         return service
 
-
 # ################################################################################################################################
 
-
-class _Hook(Service):  # type: ignore
-    """Base class for all hook services."""
-
-    _hook_func_name: "strdict"
+class _Hook(Service): # type: ignore
+    """ Base class for all hook services.
+    """
+    _hook_func_name: 'strdict'
 
     class SimpleIO:
-        input_required = (Opaque("ctx"),)
-        output_optional = ("hook_action",)
+        input_required = (Opaque('ctx'),)
+        output_optional = ('hook_action',)
 
     def handle(self):
         func_name = self._hook_func_name[self.request.input.ctx.hook_type]
         func = getattr(self, func_name)
         func()
 
-
 # ################################################################################################################################
 # ################################################################################################################################
-
 
 class RESTAdapter(Service):
 
     # These may be overridden by individual subclasses
-    model = None
-    conn_name = ""
-    auth_scopes = ""
-    sec_def_name = None
-    log_response = False
-    map_response = None
-    get_conn_name = None
-    get_auth_scopes = None
-    get_path_params = None
-    get_method = None
-    get_request = None
-    get_headers = None
+    model            = None
+    conn_name        = ''
+    auth_scopes      = ''
+    sec_def_name     = None
+    log_response     = False
+    map_response     = None
+    get_conn_name    = None
+    get_auth_scopes  = None
+    get_path_params  = None
+    get_method       = None
+    get_request      = None
+    get_headers      = None
     get_query_string = None
-    get_auth_bearer = None
+    get_auth_bearer  = None
     get_sec_def_name = None
     needs_raw_response = False
 
-    max_retries = 0
-    retry_sleep_time = 2
+    max_retries        = 0
+    retry_sleep_time   = 2
     retry_backoff_threshold = 3
     retry_backoff_multiplier = 2
 
-    has_query_string_id = False
+    has_query_string_id   = False
     query_string_id_param = None
 
-    has_json_id = False
+    has_json_id   = False
     json_id_param = None
 
     # Default to GET calls
-    method = "GET"
+    method = 'GET'
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def rest_call(
         self,
-        conn_name,  # type: str
+        conn_name,     # type: str
         *,
-        data="",  # type: ignore
-        model=None,  # type: modelnone
-        callback=None,  # type: callnone
-        params=None,  # type: strdictnone
+        data='',       # type: ignore
+        model=None,    # type: modelnone
+        callback=None, # type: callnone
+        params=None,   # type: strdictnone
         headers=None,  # type: strdictnone
-        method="",  # type: str
-        sec_def_name=None,  # type: any_
+        method='',     # type: str
+        sec_def_name=None, # type: any_
         auth_scopes=None,  # type: any_
-        log_response=True,  # type: bool
+        log_response=True, # type: bool
     ):
         # Type checks
-        data: "any_"
-        raw_response: "any_"
+        data:'any_'
+        raw_response:'any_'
 
         # Get the actual REST connection ..
-        conn: "RESTWrapper" = self.out.rest[conn_name].conn
+        conn:'RESTWrapper' = self.out.rest[conn_name].conn
 
         # .. invoke the system and map its response back through the callback callable ..
         response = conn.rest_call(
             cid=self.cid,
             data=data,
-            model=model,  # type: ignore
+            model=model, # type: ignore
             callback=callback,
             params=params,
             headers=headers,
@@ -1550,14 +1361,14 @@ class RESTAdapter(Service):
             else:
                 return data
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def handle(self):
 
         # Local aliases
-        params: "strdict" = {}
-        request: "any_" = ""
-        headers: "strstrdict" = {}
+        params:'strdict' = {}
+        request:'any_' = ''
+        headers:'strstrdict' = {}
 
         # The outgoing connection to use may be static or dynamically generated
         if self.get_conn_name:
@@ -1567,7 +1378,7 @@ class RESTAdapter(Service):
 
         # The request to use may be dynamically generated
         if self.get_request:
-            request = self.get_request()  # type: ignore
+            request = self.get_request() # type: ignore
 
         #
         # Build our query parameters, which can be partly implicit if this is an ID-only service
@@ -1578,23 +1389,23 @@ class RESTAdapter(Service):
             if self.query_string_id_param:
                 query_string_id_param = self.query_string_id_param
             else:
-                query_string_id_param = "id"
+                query_string_id_param = 'id'
 
             params[query_string_id_param] = self.request.input[query_string_id_param]
 
         # Update the query string with information obtained earlier
         if self.get_query_string:
-            _params: "strdict" = self.get_query_string(params)
+            _params:'strdict' = self.get_query_string(params)
             params.update(_params)
 
         # Obtain any possible path parameters
         if self.get_path_params:
-            _params: "strdict" = self.get_path_params(params)
+            _params:'strdict' = self.get_path_params(params)
             params.update(_params)
 
         # The REST method may be dynamically generated
         if self.get_method:
-            method: "str" = self.get_method()
+            method:'str' = self.get_method()
         else:
             method = self.method
 
@@ -1603,8 +1414,8 @@ class RESTAdapter(Service):
 
         # Authentication bearer token may be dynamically generated
         if self.get_auth_bearer:
-            token: "str" = self.get_auth_bearer()
-            headers["Authorization"] = f"Bearer {token}"
+            token:'str' = self.get_auth_bearer()
+            headers['Authorization'] = f'Bearer {token}'
 
         # Security definition can be dynamically generated ..
         if self.get_sec_def_name:
@@ -1628,11 +1439,11 @@ class RESTAdapter(Service):
 
         # .. otherwise, we will indicate explicitly that they were not given on input in any way.
         else:
-            auth_scopes = ""
+            auth_scopes = ''
 
         # Headers may be dynamically generated
         if self.get_headers:
-            _headers: "strstrdict" = self.get_headers()
+            _headers:'strstrdict' = self.get_headers()
             headers.update(_headers)
 
         # Obtain the result ..
@@ -1652,33 +1463,27 @@ class RESTAdapter(Service):
         # .. and return it to our caller.
         self.response.payload = out
 
-
 SOAPAdapter = RESTAdapter
 
 # ################################################################################################################################
 # ################################################################################################################################
 
-
 class BusinessCentralAdapter(Service):
 
-    model = None
-    conn_name = cast_("str", None)
-    base_url = cast_("str", None)
-    endpoint = cast_("str", None)
+    model     = None
+    conn_name = cast_('str', None)
+    base_url  = cast_('str', None)
+    endpoint  = cast_('str', None)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _find_placeholders(
-        self, text: "str", pattern: "str" = r"\{([^{}]+)\}"
-    ) -> "strlist":
+    def _find_placeholders(self, text:'str', pattern:'str'=r'\{([^{}]+)\}') -> 'strlist':
         matches = findall(pattern, text)
         return matches
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _replace_placeholders_by_input(
-        self, text: "str", placeholders: "strlist"
-    ) -> "str":
+    def _replace_placeholders_by_input(self, text:'str', placeholders:'strlist') -> 'str':
 
         # Local variables
         found = {}
@@ -1700,25 +1505,25 @@ class BusinessCentralAdapter(Service):
 
         # Report any missing input elements
         if missing:
-            suffix = "s " if len(missing) > 1 else " "
-            raise Exception(f"Element{suffix}missing on input -> `{sorted(missing)}` ")
+            suffix = 's ' if len(missing) > 1 else ' '
+            raise Exception(f'Element{suffix}missing on input -> `{sorted(missing)}` ')
 
         for name, value in found.items():
-            pattern = "{" + name + "}"
+            pattern = '{' + name + '}'
             text = text.replace(pattern, value)
 
         return text
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _replace_placeholders_by_file(self, text: "str", placeholder: "str") -> "str":
+    def _replace_placeholders_by_file(self, text:'str', placeholder:'str') -> 'str':
 
         # Extrac the config file's name ..
-        file_name, path = placeholder.split(":")
-        file_base = file_name.split(".")[0]
+        file_name, path = placeholder.split(':')
+        file_base = file_name.split('.')[0]
 
         # .. and the path in that file leading to our value ..
-        path = path.split(".")
+        path = path.split('.')
 
         # .. get the actual config file now ..
         config = self.config[file_base]
@@ -1732,16 +1537,14 @@ class BusinessCentralAdapter(Service):
             try:
                 value = value[elem]
             except KeyError:
-                raise Exception(
-                    f"Key not found -> `{placeholder}` -> `{elem}` in `{sorted(value)}`"
-                )
+                raise Exception(f'Key not found -> `{placeholder}` -> `{elem}` in `{sorted(value)}`')
 
         # .. finally, we can return our value to the caller.
         return value
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _replace_placeholders(self, text: "str") -> "str":
+    def _replace_placeholders(self, text:'str') -> 'str':
 
         # Find all the placeholders to replace ..
         placeholders = self._find_placeholders(text)
@@ -1751,34 +1554,32 @@ class BusinessCentralAdapter(Service):
             return text
 
         # .. we go here if we need to wait a value in a config file ..
-        if ":" in text:
+        if ':' in text:
             return self._replace_placeholders_by_file(text, placeholders[0])
 
         # .. or we go here if we need to wait a value or values on input.
         else:
             return self._replace_placeholders_by_input(text, placeholders)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def get_model(self) -> "any_":
+    def get_model(self) -> 'any_':
         # Don't return anything by default because models are optional
         pass
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def get_conn_name(self) -> "str":
-        raise NotImplementedError("Must be implemented by subclasses")
+    def get_conn_name(self) -> 'str':
+        raise NotImplementedError('Must be implemented by subclasses')
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def get_base_url(self) -> "str":
-        raise NotImplementedError("Must be implemented by subclasses")
+    def get_base_url(self) -> 'str':
+        raise NotImplementedError('Must be implemented by subclasses')
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
-    def _invoke_business_central(
-        self, endpoint: "str", base_url: "str | None"
-    ) -> "anydictnone":
+    def _invoke_business_central(self, endpoint:'str', base_url:'str | None') -> 'anydictnone':
 
         # Get our configurarion
         model = self.model or self.get_model()
@@ -1786,10 +1587,10 @@ class BusinessCentralAdapter(Service):
         base_url = base_url or self.get_base_url()
 
         # Build a full address ..
-        address_full = f"{base_url}/{endpoint}"
+        address_full = f'{base_url}/{endpoint}'
 
         # .. get the connection ..
-        conn = self.cloud.ms365.get(conn_name).conn  # type: ignore
+        conn = self.cloud.ms365.get(conn_name).conn # type: ignore
 
         # .. obtain a new client ..
         with conn.client() as client:
@@ -1810,7 +1611,7 @@ class BusinessCentralAdapter(Service):
                 if model:
 
                     # .. is the response a list of values ..
-                    list_value = data.get("value", NOT_GIVEN)
+                    list_value = data.get('value', NOT_GIVEN)
 
                     # .. try to extract all the objects if we actually have a list ..
                     if isinstance(list_value, list):
@@ -1831,10 +1632,10 @@ class BusinessCentralAdapter(Service):
 
             # .. otherwise, raise an exception.
             else:
-                msg = f"Endpoint invocation error ({response.status_code}) -> {response.text}"
+                msg = f'Endpoint invocation error ({response.status_code}) -> {response.text}'
                 raise Exception(msg)
 
-    # ################################################################################################################################
+# ################################################################################################################################
 
     def handle(self):
 
@@ -1843,57 +1644,48 @@ class BusinessCentralAdapter(Service):
 
         self.response.payload = self._invoke_business_central(endpoint, base_url)
 
-
 # ################################################################################################################################
 # ################################################################################################################################
-
 
 @dataclass(init=False)
 class PubSubHookMessage:
-    phase: "str"
-    message: "any_"
-
+    phase: 'str'
+    message: 'any_'
 
 # ################################################################################################################################
 # ################################################################################################################################
-
 
 class PubSubHook(Service):
     pass
 
-
 # ################################################################################################################################
 # ################################################################################################################################
-
 
 @dataclass(init=False)
 class PubSubMessage:
 
-    msg_id: "str"
-    correl_id: "str"
+    msg_id: 'str'
+    correl_id: 'str'
 
-    data: "any_"
-    size: "int"
+    data: 'any_'
+    size: 'int'
 
-    publisher: "str"
+    publisher: 'str'
 
-    pub_time_iso: "str"
-    recv_time_iso: "str"
+    pub_time_iso: 'str'
+    recv_time_iso: 'str'
 
-    priority: "int"
-    delivery_count: "int" = (
-        0  # This will be updated by the HandleDelivery service right before the delivery
-    )
+    priority: 'int'
+    delivery_count: 'int' = 0 # This will be updated by the HandleDelivery service right before the delivery
 
-    expiration: "int"
-    expiration_time_iso: "str"
+    expiration: 'int'
+    expiration_time_iso: 'str'
 
-    ext_client_id: "str" = ""
-    in_reply_to: "str" = ""
+    ext_client_id: 'str' = ''
+    in_reply_to: 'str' = ''
 
-    sub_key: "str"
-    topic_name: "str"
-
+    sub_key: 'str'
+    topic_name: 'str'
 
 # ################################################################################################################################
 # ################################################################################################################################
